@@ -1,81 +1,92 @@
+<div dir="rtl" align="center">
+
+<img src="NiceDay/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="خطّتي" width="140"/>
+
+# خطّتي 📅
+
+### يومك سعيد… لما يكون مرتّب ✨
+
+</div>
+
 <div dir="rtl">
 
-# خطّتي
+## ليه نحتاج خطّتي؟
 
-تطبيق iPhone لتنظيم يومك وأسبوعك: مهامك، خطواتها، أوقاتها وتذكيراتها في مكان واحد، بتصميم هادئ وبسيط يدعم العربية والإنجليزية.
+كلنا نبدأ الأسبوع بنية إننا ننجز كل شي… وبعدها تضيع المهام بين الملاحظات والتذكيرات والرسائل اللي أرسلناها لأنفسنا. والمهمة اللي ما خلصت أمس؟ تختفي وكأنها ما كانت.
+
+وأغلب تطبيقات التنظيم إما معقدة لدرجة إنها تصير شغلة بحد ذاتها، أو ما تدعم **العربي** صح.
+
+**خطّتي** تطبيق iPhone هادئ وبسيط يجمع مهامك وخطواتها وأوقاتها وتذكيراتها في مكان واحد، ويحترم لغتك من اليمين لليسار. تفتحه الصبح، يرحّب فيك باسمك، وتعرف يومك بنظرة.
 
 ## المميزات
 
-- **أسبوعك بنظرة:** شريط أيام الأسبوع مع تاريخ الأسبوع، ونقاط ملوّنة تبيّن مهام كل يوم.
-- **مهام بتصنيفات:** منزل، عمل، إلزامي، هواية، أو عادي، ولكل تصنيف لونه وأيقونته.
-- **خطوات داخل المهمة:** قسّم المهمة لخطوات، ويتحدّث تقدّمها تلقائياً.
-- **جدول اليوم بالساعات:** حدّد وقت ومدة لكل مهمة، وشوف يومك كجدول زمني مع خط يوضّح الوقت الحالي.
-- **مهام متكررة:** يومياً، أيام الدوام (الأحد–الخميس)، أسبوعياً، أو شهرياً.
-- **ترحيل تلقائي:** المهام اللي ما خلصت تنتقل لليوم مع ملاحظة "مؤجلة من …".
-- **التذكيرات والعدّ التنازلي:** تنبيه في الوقت اللي تختاره، وعدّاد للوقت المتبقي.
-- **المفضلة:** علّم المهام المهمة بنجمة ولاقها بسرعة.
-- **إنجازك:** إحصائيات بسيطة للمهام المنجزة هذا الأسبوع، والأيام المتتالية، وأفضل سلسلة.
-- **ويدجت:** مهام اليوم على الشاشة الرئيسية بحجمين (صغير ومتوسط) وعلى شاشة القفل.
-- **الوضع الليلي:** تلقائي حسب الجوال، أو فاتح أو داكن من الإعدادات.
-- **عربي وإنجليزي:** واجهة كاملة من اليمين لليسار بالعربي، واللغة تتغيّر من الإعدادات.
-- **نسخ احتياطي على iCloud:** البيانات جاهزة للمزامنة بين أجهزتك.
+### 🗓️ أسبوعك قدامك
 
-## المتطلبات
+- **شريط أيام الأسبوع** مع تاريخه، ونقاط ملوّنة تقول لك وش ينتظرك كل يوم.
+- **تصنيفات بألوان:** 🏠 منزل، 💼 عمل، ⏰ إلزامي، 🎮 هواية، أو عادي.
 
-- iOS 17 أو أحدث
-- Xcode 16 أو أحدث للبناء
+### ⏱️ يومك بالساعة
 
-## التشغيل
+- **جدول زمني لليوم:** حط لكل مهمة وقتها ومدتها، وشوف يومك كجدول بالساعات مع **خط أحمر يمشي مع الوقت الحالي**.
+- المهام اللي ما لها وقت تجلس فوق في قسم **"بدون وقت"**، ما تضيع.
 
-1. افتح `NiceDay.xcodeproj` في Xcode.
-2. اختر الهدف **NiceDay** وجهاز iPhone أو المحاكي.
-3. اضغط ▶︎ Run.
+### ✅ إنجاز خطوة بخطوة
 
-قبل النشر على TestFlight أو App Store، غيّر معرّف الحزمة `com.example.niceday` ومجموعة التطبيق `group.com.example.niceday` إلى معرّفاتك، وفعّل إمكانيتي App Groups وiCloud (CloudKit) من حسابك في Apple Developer.
+- **قسّم المهمة الكبيرة لخطوات صغيرة**، وشوف دائرة التقدّم تمتلي مع كل خطوة.
+- ⭐ **المفضلة:** علّم المهم بنجمة ولاقيه بلمسة.
 
-## بنية المشروع
+### 🔁 خطّتي تفكّر معك
 
-| المجلد | المحتوى |
-|---|---|
-| `NiceDay/` | التطبيق: الشاشات، النماذج، التخطيط، التذكيرات، الترجمة |
-| `NiceDayWidget/` | ويدجت مهام اليوم |
-| `Shared/` | الكود المشترك بين التطبيق والويدجت |
+- **مهام متكررة:** يومياً، أيام الدوام (الأحد–الخميس)، أسبوعياً، أو شهرياً. تكتبها مرة وتطلع لحالها.
+- **ما في مهمة تضيع:** اللي ما خلص أمس ينتقل لليوم تلقائياً مع ملاحظة **"مؤجلة من …"**.
+- 🔔 **تذكير وعدّ تنازلي:** تنبيه في الوقت اللي تختاره، وعدّاد يقول لك كم باقي.
 
-مبني بـ SwiftUI وSwiftData وWidgetKit وSwift Charts.
+### 🔥 حماس يكمّل معك
+
+- **إنجازك:** كم مهمة خلّصت هالأسبوع، وكم **يوم ورا بعض** وأنت منجز، وأفضل سلسلة وصلت لها، مع رسم بياني لكل يوم ولكل تصنيف.
+
+### 📱 في كل مكان
+
+- **ويدجت** للشاشة الرئيسية بحجمين، وويدجت **لشاشة القفل** يقول لك كم باقي والمهمة الجاية.
+- 🌙 **الوضع الليلي:** تلقائي مع جوالك، أو اختر فاتح أو داكن.
+- ☁️ **iCloud:** بياناتك محفوظة وجاهزة للمزامنة بين أجهزتك.
+- 🌍 **عربي وإنجليزي:** واجهة عربية كاملة من اليمين لليسار، وتبدّل اللغة من الإعدادات.
+
+### 💛 تفاصيل صغيرة تفرق
+
+- شاشة تحميل على شكل تقويم تتعبّى مربعاتها بالألوان.
+- أول مرة بس يسألك عن اسمك ولغتك، وبعدها كل يوم يستقبلك بـ **"يومك سعيد، [اسمك]!"**
+- اسحب المهمة للحذف، والمس القلم للتعديل.
+
+## التقنيات
+
+SwiftUI و SwiftData و WidgetKit و Swift Charts، مع دعم CloudKit.
 
 </div>
 
 ---
 
-# Khutati (خطّتي)
+# Khutati 📅
 
-An iPhone planner for your day and week: tasks, steps, times and reminders in one calm, simple app, in Arabic and English.
+### Have a nice day… with a plan ✨
+
+## Why Khutati?
+
+We all start the week meaning to get everything done, then tasks scatter across notes, reminders and messages to ourselves, and yesterday's unfinished task quietly disappears. Most planners are either so complex they become a chore of their own, or they don't handle **Arabic** properly.
+
+**Khutati** is a calm, simple iPhone planner that keeps your tasks, steps, times and reminders in one place, fully right-to-left in Arabic. Open it in the morning, get greeted by name, and see your whole day at a glance.
 
 ## Features
 
-- **Your week at a glance:** a week strip with the week's dates and colored dots for each day's tasks.
-- **Flagged tasks:** Home, Work, Mandatory, Hobby or Regular, each with its own color and icon.
-- **Steps inside a task:** break a task into steps and watch its progress fill in.
-- **Hourly day timeline:** give tasks a time and duration and see your day as a schedule, with a live "now" line.
-- **Repeating tasks:** daily, weekdays (Sun–Thu), weekly or monthly.
-- **Carry-over:** unfinished tasks move to today, marked "Moved from …".
-- **Reminders and countdowns:** a notification when you choose, plus a countdown badge.
-- **Favorites:** star the tasks that matter.
-- **Progress:** tasks done this week, days in a row and best streak.
-- **Widgets:** today's tasks on the Home Screen (small and medium) and the Lock Screen.
-- **Dark Mode:** follows the system, or pick Light or Dark in Settings.
-- **Arabic and English:** a full right-to-left Arabic interface; switch language in Settings.
-- **iCloud backup:** data is ready to sync across your devices.
+- 🗓️ **Your week at a glance:** a week strip with its dates and colored dots for what's coming each day, plus color-coded flags (Home, Work, Mandatory, Hobby, Regular).
+- ⏱️ **Hourly day timeline:** give tasks a time and duration and see your day as a schedule with a live red "now" line; untimed tasks stay in an "Anytime" section.
+- ✅ **Steps:** break big tasks into small steps and watch the progress ring fill. ⭐ Star what matters.
+- 🔁 **Repeating tasks:** daily, weekdays (Sun–Thu), weekly or monthly.
+- 📌 **Nothing gets lost:** unfinished tasks carry over to today, marked "Moved from …".
+- 🔔 **Reminders and countdowns.**
+- 🔥 **Progress:** tasks done this week, days in a row, best streak, and charts by day and by flag.
+- 📱 **Widgets** for the Home Screen (small and medium) and the Lock Screen.
+- 🌙 **Dark Mode**, ☁️ **iCloud-ready**, 🌍 **Arabic and English**.
+- 💛 **Little touches:** a calendar-shaped loading screen, a personal "Have a nice day, [name]!" greeting, swipe to delete.
 
-## Requirements
-
-- iOS 17 or later
-- Xcode 16 or later to build
-
-## Build
-
-Open `NiceDay.xcodeproj`, pick the **NiceDay** scheme and an iPhone or simulator, and press Run.
-
-Before shipping to TestFlight or the App Store, replace the bundle id `com.example.niceday` and app group `group.com.example.niceday` with your own, and turn on the App Groups and iCloud (CloudKit) capabilities in your Apple Developer account.
-
-Built with SwiftUI, SwiftData, WidgetKit and Swift Charts.
+Built with SwiftUI, SwiftData, WidgetKit and Swift Charts, with CloudKit support.
