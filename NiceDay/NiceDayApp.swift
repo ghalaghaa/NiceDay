@@ -35,7 +35,15 @@ struct NiceDayApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-widgetPreview") {
+                WidgetPreviewScreen()
+            } else {
+                RootView()
+            }
+            #else
             RootView()
+            #endif
         }
         .modelContainer(container)
     }
