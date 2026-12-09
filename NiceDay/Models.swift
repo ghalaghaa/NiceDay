@@ -75,6 +75,10 @@ final class TaskItem {
     var createdAt: Date = Date()
     var isFavorite: Bool = false
     var reminderAt: Date? = nil
+    var repeatRaw: String = "none"
+    var seriesID: UUID? = nil
+    /// Original day, when an unfinished task was moved forward.
+    var movedFrom: Date? = nil
     @Relationship(deleteRule: .cascade, inverse: \TaskStep.task)
     var steps: [TaskStep]? = []
 
@@ -88,6 +92,8 @@ final class TaskItem {
         get { Flag(rawValue: flagRaw) ?? .regular }
         set { flagRaw = newValue.rawValue }
     }
+
+    var repeatRule: RepeatRule { RepeatRule(rawValue: repeatRaw) ?? .none }
 
     var orderedSteps: [TaskStep] {
         (steps ?? []).sorted { $0.order < $1.order }

@@ -42,6 +42,11 @@ struct TaskRow: View {
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(.black.opacity(0.85))
                                 .lineLimit(1)
+                            if task.repeatRule != .none {
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(.black.opacity(0.45))
+                            }
                             if task.isFavorite {
                                 Image(systemName: "star.fill")
                                     .font(.system(size: 10))
@@ -52,6 +57,10 @@ struct TaskRow: View {
                             Text(TaskEditorSheet.dateText(task.date))
                                 .font(.system(size: 11))
                                 .foregroundStyle(Theme.subtle)
+                        } else if let from = task.movedFrom {
+                            Text(tr("Moved from") + " " + TaskEditorSheet.dateText(from))
+                                .font(.system(size: 11))
+                                .foregroundStyle(Color(hex: 0xC27C1E))
                         }
                     }
                     .transition(.opacity)

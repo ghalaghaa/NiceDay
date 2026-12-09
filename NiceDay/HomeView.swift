@@ -18,6 +18,8 @@ struct HomeView: View {
     @State private var openSwipeID: UUID?
     @State private var stepsTaskID: UUID?
     @State private var showFavorites = false
+    @State private var showSettings = false
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(L10n.nameKey) private var userName = ""
 
     private var dayTasks: [TaskItem] {
@@ -41,6 +43,17 @@ struct HomeView: View {
                     Spacer()
                     Button {
                         closePopups()
+                        showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 18))
+                            .foregroundStyle(.black.opacity(0.5))
+                            .frame(width: 34, height: 34)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Button {
+                        closePopups()
                         withAnimation(.snappy) { showFavorites.toggle() }
                     } label: {
                         Image(systemName: showFavorites ? "star.fill" : "star")
@@ -54,9 +67,15 @@ struct HomeView: View {
                 .padding(.top, 22)
 
                 HStack {
-                    Text(tr("Week Days"))
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.subtle)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tr("Week Days"))
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.subtle)
+                        Text(Self.weekRangeText(selectedDate))
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(.black.opacity(0.6))
+                            .contentTransition(.numericText())
+                    }
                     Spacer()
                     Button { showCalendar = true } label: {
                         Image(systemName: "calendar")
@@ -159,11 +178,40 @@ struct HomeView: View {
         .sheet(isPresented: $showCalendar) {
             CalendarSheet(date: $selectedDate)
         }
+        .sheet(isPresented: $showSettings) {
+            SettingsSheet()
+        }
         .task {
             #if DEBUG
             SampleData.seedIfNeeded(context)
             #endif
+            refreshPlan()
         }
+        .onChange(of: selectedDate) { Planner.generate(context, showing: selectedDate) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { refreshPlan() }
+        }
+    }
+
+    /// "6 – 12 Dec 2026", "28 Dec – 3 Jan 2027" (Arabic month names in Arabic).
+    static func weekRangeText(_ date: Date) -> String {
+        let cal = Calendar.app
+        let start = cal.dateInterval(of: .weekOfYear, for: date)!.start
+        let end = cal.date(byAdding: .day, value: 6, to: start)!
+        let f = DateFormatter()
+        f.locale = L10n.dateLocale
+        let month = L10n.isArabic ? "MMMM" : "MMM"
+        let sameMonth = cal.component(.month, from: start) == cal.component(.month, from: end)
+        let sameYear = cal.component(.year, from: start) == cal.component(.year, from: end)
+        f.dateFormat = sameMonth ? "d" : (sameYear ? "d \(month)" : "d \(month) yyyy")
+        let from = f.string(from: start)
+        f.dateFormat = "d \(month) yyyy"
+        return "\(from) – \(f.string(from: end))"
+    }
+
+    private func refreshPlan() {
+        Planner.carryOver(context)
+        Planner.generate(context, showing: selectedDate)
     }
 
     private func openEditor(_ mode: EditorMode) {

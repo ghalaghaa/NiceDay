@@ -26,6 +26,7 @@ struct TaskEditorSheet: View {
     @State private var isFavorite: Bool
     @State private var reminderOn: Bool
     @State private var reminderTime: Date
+    @State private var repeatRule: RepeatRule
     @State private var showFlags = false
     @State private var showDatePicker = false
     @FocusState private var focused: Bool
@@ -49,6 +50,7 @@ struct TaskEditorSheet: View {
             _isFavorite = State(initialValue: false)
             _reminderOn = State(initialValue: false)
             _reminderTime = State(initialValue: Self.defaultReminderTime())
+            _repeatRule = State(initialValue: .none)
         case .edit(let task):
             _title = State(initialValue: task.title)
             _flag = State(initialValue: task.flag)
@@ -59,6 +61,7 @@ struct TaskEditorSheet: View {
             _isFavorite = State(initialValue: task.isFavorite)
             _reminderOn = State(initialValue: task.reminderAt != nil)
             _reminderTime = State(initialValue: task.reminderAt ?? Self.defaultReminderTime())
+            _repeatRule = State(initialValue: task.repeatRule)
         }
     }
 
@@ -170,6 +173,9 @@ struct TaskEditorSheet: View {
                 .buttonStyle(.plain)
                 .padding(.top, 12)
 
+                repeatSection
+                    .padding(.top, 28)
+
                 reminderSection
                     .padding(.top, 28)
 
@@ -235,6 +241,38 @@ struct TaskEditorSheet: View {
                 .offset(x: 10, y: 40)
                 .transition(.scale(scale: 0.9, anchor: .topTrailing).combined(with: .opacity))
             }
+        }
+    }
+
+    private var repeatSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(tr("Repeat"))
+                .font(.system(size: 15, weight: .medium))
+            Menu {
+                Picker("", selection: $repeatRule) {
+                    ForEach(RepeatRule.allCases) { rule in
+                        Text(rule.title).tag(rule)
+                    }
+                }
+            } label: {
+                HStack {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 15, weight: .light))
+                        .foregroundStyle(.black.opacity(0.55))
+                    Text(repeatRule.title)
+                        .font(.system(size: 14))
+                        .foregroundStyle(.black.opacity(0.85))
+                    Spacer()
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.black.opacity(0.45))
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 42)
+                .background(Theme.field)
+                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -321,6 +359,11 @@ struct TaskEditorSheet: View {
         task.reminderAt = reminderOn ? reminderDate : nil
         try? context.save()
         Reminders.schedule(for: task)
+        // Repeating: later days follow this task's latest details.
+        if task.seriesID != nil || repeatRule != .none {
+            Planner.restartSeries(from: task, rule: repeatRule, context: context)
+            Planner.generate(context, showing: day)
+        }
         onClose()
     }
 }
@@ -345,6 +388,8 @@ struct CalendarSheet: View {
             Spacer(minLength: 0)
         }
         .presentationDetents([.medium])
+        .environment(\.layoutDirection, L10n.isArabic ? .rightToLeft : .leftToRight)
+        .environment(\.locale, L10n.isArabic ? Locale(identifier: "ar@numbers=latn") : Locale(identifier: "en"))
         .presentationDragIndicator(.visible)
     }
 }
