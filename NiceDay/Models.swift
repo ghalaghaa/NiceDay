@@ -39,28 +39,28 @@ enum Flag: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    var titleColor: Color { self == .regular ? Color(hex: 0x3A3A3A) : color }
-    var iconColor: Color { self == .regular ? Color(hex: 0x3A3A3A) : color }
+    var titleColor: Color { self == .regular ? .adaptive(0x3A3A3A, 0xD0D0D0) : color }
+    var iconColor: Color { self == .regular ? .adaptive(0x3A3A3A, 0xD0D0D0) : color }
 
     /// Progress fill behind a task row.
     var fill: Color {
         switch self {
-        case .home: Color(hex: 0x93C4F5)
-        case .work: Color(hex: 0xF8F3A4)
-        case .regular: Color(hex: 0xDCDCDC)
-        case .mandatory: Color(hex: 0xF0B8BA)
-        case .hobby: Color(hex: 0x93DCA0)
+        case .home: .adaptive(0x93C4F5, 0x1E4A7A)
+        case .work: .adaptive(0xF8F3A4, 0x6B5A1E)
+        case .regular: .adaptive(0xDCDCDC, 0x3A3A3C)
+        case .mandatory: .adaptive(0xF0B8BA, 0x6E2A2D)
+        case .hobby: .adaptive(0x93DCA0, 0x1F5A2C)
         }
     }
 
     /// Soft circle behind the row icon.
     var soft: Color {
         switch self {
-        case .home: Color(hex: 0xDCEAFB)
-        case .work: Color(hex: 0xFCEBD4)
-        case .regular: Color(hex: 0xEBEBEB)
-        case .mandatory: Color(hex: 0xFADADB)
-        case .hobby: Color(hex: 0xD5F2DB)
+        case .home: .adaptive(0xDCEAFB, 0x1B3350)
+        case .work: .adaptive(0xFCEBD4, 0x4A3618)
+        case .regular: .adaptive(0xEBEBEB, 0x2C2C2E)
+        case .mandatory: .adaptive(0xFADADB, 0x4A1E20)
+        case .hobby: .adaptive(0xD5F2DB, 0x173D20)
         }
     }
 }
@@ -79,6 +79,9 @@ final class TaskItem {
     var seriesID: UUID? = nil
     /// Original day, when an unfinished task was moved forward.
     var movedFrom: Date? = nil
+    /// Start time as minutes after midnight; -1 when the task has no time.
+    var startMinutes: Int = -1
+    var durationMinutes: Int = 30
     @Relationship(deleteRule: .cascade, inverse: \TaskStep.task)
     var steps: [TaskStep]? = []
 
@@ -94,6 +97,24 @@ final class TaskItem {
     }
 
     var repeatRule: RepeatRule { RepeatRule(rawValue: repeatRaw) ?? .none }
+
+    var hasTime: Bool { startMinutes >= 0 }
+    var endMinutes: Int { min(startMinutes + max(durationMinutes, 5), 24 * 60) }
+
+    /// "9:00 – 9:30 AM" in the app language, or nil.
+    var timeText: String? {
+        guard hasTime else { return nil }
+        return Self.clock(startMinutes) + " – " + Self.clock(endMinutes)
+    }
+
+    static func clock(_ minutes: Int) -> String {
+        let day = Calendar.app.startOfDay(for: .now)
+        let d = Calendar.app.date(byAdding: .minute, value: minutes, to: day)!
+        let f = DateFormatter()
+        f.locale = L10n.dateLocale
+        f.dateFormat = minutes % 60 == 0 ? "h a" : "h:mm a"
+        return f.string(from: d)
+    }
 
     var orderedSteps: [TaskStep] {
         (steps ?? []).sorted { $0.order < $1.order }

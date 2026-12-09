@@ -4,6 +4,7 @@ struct SettingsSheet: View {
     @AppStorage(L10n.nameKey) private var savedName = ""
     @AppStorage(L10n.languageKey) private var savedLanguage = "en"
     @AppStorage(Planner.carryOverKey) private var savedCarryOver = true
+    @AppStorage(Appearance.key) private var appearance = Appearance.system.rawValue
     @Environment(\.dismiss) private var dismiss
 
     @State private var name = ""
@@ -37,6 +38,23 @@ struct SettingsSheet: View {
             }
             .padding(.top, 12)
 
+            label("Appearance").padding(.top, 28)
+            HStack(spacing: 10) {
+                ForEach(Appearance.allCases) { option in
+                    Button { withAnimation(.snappy) { appearance = option.rawValue } } label: {
+                        Text(option.title)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(Theme.ink.opacity(0.85))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 42)
+                            .background(appearance == option.rawValue ? Theme.beige : Theme.field)
+                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.top, 12)
+
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tr("Move unfinished tasks to today"))
@@ -59,7 +77,7 @@ struct SettingsSheet: View {
                 Button(action: save) {
                     Text(tr("Save"))
                         .font(.system(size: 19))
-                        .foregroundStyle(.black.opacity(0.85))
+                        .foregroundStyle(Theme.ink.opacity(0.85))
                         .frame(width: 229, height: 45)
                         .background(Theme.beige)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -72,7 +90,7 @@ struct SettingsSheet: View {
             .padding(.bottom, 30)
         }
         .padding(.horizontal, 22)
-        .background(Color.white)
+        .background(Theme.bg)
         .presentationDetents([.large])
         .environment(\.layoutDirection, L10n.isArabic ? .rightToLeft : .leftToRight)
         .environment(\.locale, L10n.isArabic ? Locale(identifier: "ar@numbers=latn") : Locale(identifier: "en"))
@@ -94,7 +112,7 @@ struct SettingsSheet: View {
         Button { withAnimation(.snappy) { language = code } } label: {
             Text(title)
                 .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(.black.opacity(0.85))
+                .foregroundStyle(Theme.ink.opacity(0.85))
                 .frame(maxWidth: .infinity)
                 .frame(height: 46)
                 .background(language == code ? Theme.beige : Theme.field)

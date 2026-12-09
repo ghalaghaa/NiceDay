@@ -19,11 +19,29 @@ struct HomeView: View {
     @State private var stepsTaskID: UUID?
     @State private var showFavorites = false
     @State private var showSettings = false
+    @State private var showStats = false
+    @AppStorage("timelineMode") private var timelineMode = false
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(L10n.nameKey) private var userName = ""
 
+    /// The selected day's tasks: timed ones first, in time order.
     private var dayTasks: [TaskItem] {
-        allTasks.filter { Calendar.app.isDate($0.date, inSameDayAs: selectedDate) }
+        allTasks
+            .filter { Calendar.app.isDate($0.date, inSameDayAs: selectedDate) }
+            .sorted { a, b in
+                switch (a.hasTime, b.hasTime) {
+                case (true, true): a.startMinutes < b.startMinutes
+                case (true, false): true
+                case (false, true): false
+                default: a.createdAt < b.createdAt
+                }
+            }
+    }
+
+    /// Changes whenever something the widget shows changes.
+    private var widgetSignature: String {
+        allTasks.map { "\($0.id)\($0.title)\($0.date.timeIntervalSince1970)\($0.progress)\($0.flagRaw)\($0.startMinutes)" }
+            .joined(separator: "|")
     }
 
     private var listedTasks: [TaskItem] {
@@ -43,11 +61,22 @@ struct HomeView: View {
                     Spacer()
                     Button {
                         closePopups()
+                        showStats = true
+                    } label: {
+                        Image(systemName: "chart.bar")
+                            .font(.system(size: 17))
+                            .foregroundStyle(Theme.ink.opacity(0.5))
+                            .frame(width: 34, height: 34)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Button {
+                        closePopups()
                         showSettings = true
                     } label: {
                         Image(systemName: "gearshape")
                             .font(.system(size: 18))
-                            .foregroundStyle(.black.opacity(0.5))
+                            .foregroundStyle(Theme.ink.opacity(0.5))
                             .frame(width: 34, height: 34)
                             .contentShape(Rectangle())
                     }
@@ -58,7 +87,7 @@ struct HomeView: View {
                     } label: {
                         Image(systemName: showFavorites ? "star.fill" : "star")
                             .font(.system(size: 19))
-                            .foregroundStyle(showFavorites ? Theme.star : .black.opacity(0.5))
+                            .foregroundStyle(showFavorites ? Theme.star : Theme.ink.opacity(0.5))
                             .frame(width: 34, height: 34)
                             .contentShape(Rectangle())
                     }
@@ -73,14 +102,14 @@ struct HomeView: View {
                             .foregroundStyle(Theme.subtle)
                         Text(Self.weekRangeText(selectedDate))
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(.black.opacity(0.6))
+                            .foregroundStyle(Theme.ink.opacity(0.6))
                             .contentTransition(.numericText())
                     }
                     Spacer()
                     Button { showCalendar = true } label: {
                         Image(systemName: "calendar")
                             .font(.system(size: 15, weight: .light))
-                            .foregroundStyle(.black.opacity(0.55))
+                            .foregroundStyle(Theme.ink.opacity(0.55))
                     }
                     .buttonStyle(.plain)
                 }
@@ -93,17 +122,41 @@ struct HomeView: View {
                     .font(.system(size: 20, weight: .medium))
                     .padding(.top, 56)
 
-                HStack {
+                HStack(spacing: 16) {
                     Spacer()
+                    if !showFavorites {
+                        Button {
+                            closePopups()
+                            withAnimation(.snappy) { timelineMode.toggle() }
+                        } label: {
+                            Image(systemName: timelineMode ? "list.bullet" : "calendar.day.timeline.left")
+                                .font(.system(size: 17, weight: .light))
+                                .foregroundStyle(Theme.ink.opacity(0.6))
+                                .contentTransition(.symbolEffect(.replace))
+                        }
+                        .buttonStyle(.plain)
+                    }
                     Button { closePopups(); openEditor(.add) } label: {
                         Image(systemName: "plus.circle")
                             .font(.system(size: 19, weight: .light))
-                            .foregroundStyle(.black.opacity(0.6))
+                            .foregroundStyle(Theme.ink.opacity(0.6))
                     }
                     .buttonStyle(.plain)
                 }
                 .padding(.top, 10)
 
+                if timelineMode && !showFavorites {
+                    DayTimeline(
+                        tasks: dayTasks,
+                        date: selectedDate,
+                        onTap: { task in
+                            if task.hasSteps { openEditor(.edit(task)) }
+                            else { withAnimation(.easeInOut(duration: 0.35)) { task.isDone.toggle() } }
+                        },
+                        onEdit: { task in closePopups(); openEditor(.edit(task)) }
+                    )
+                    .padding(.top, 14)
+                } else {
                 LazyVStack(spacing: 28) {
                     ForEach(listedTasks) { task in
                         SwipeRow(
@@ -124,6 +177,7 @@ struct HomeView: View {
                 }
                 .padding(.top, 14)
                 .animation(.snappy, value: listedTasks.map(\.id))
+                }
 
                 if listedTasks.isEmpty {
                     Text(tr(showFavorites ? "No favorites yet — tap ☆ on a task" : "No tasks for this day"))
@@ -137,7 +191,7 @@ struct HomeView: View {
             .padding(.bottom, 40)
         }
         .scrollIndicators(.hidden)
-        .background(Color.white)
+        .background(Theme.bg)
         .overlayPreferenceValue(RowBoundsKey.self) { anchors in
             GeometryReader { proxy in
                 if let id = stepsTaskID,
@@ -145,7 +199,7 @@ struct HomeView: View {
                    let task = allTasks.first(where: { $0.id == id }) {
                     let rect = proxy[anchor]
                     ZStack(alignment: .topLeading) {
-                        Color.black.opacity(0.001)
+                        Color.primary.opacity(0.001)
                             .onTapGesture { withAnimation(.snappy(duration: 0.25)) { stepsTaskID = nil } }
                         StepsCard(task: task) {
                             withAnimation(.snappy(duration: 0.25)) { stepsTaskID = nil }
@@ -160,7 +214,7 @@ struct HomeView: View {
         }
         .overlay {
             if editor != nil {
-                Color.white.opacity(0.78)
+                Theme.bg.opacity(0.78)
                     .ignoresSafeArea()
                     .onTapGesture { closeEditor() }
                     .transition(.opacity)
@@ -181,6 +235,9 @@ struct HomeView: View {
         .sheet(isPresented: $showSettings) {
             SettingsSheet()
         }
+        .sheet(isPresented: $showStats) {
+            StatsSheet()
+        }
         .task {
             #if DEBUG
             SampleData.seedIfNeeded(context)
@@ -188,6 +245,7 @@ struct HomeView: View {
             refreshPlan()
         }
         .onChange(of: selectedDate) { Planner.generate(context, showing: selectedDate) }
+        .onChange(of: widgetSignature) { WidgetSync.publish(allTasks) }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshPlan() }
         }
@@ -212,6 +270,7 @@ struct HomeView: View {
     private func refreshPlan() {
         Planner.carryOver(context)
         Planner.generate(context, showing: selectedDate)
+        WidgetSync.publish(allTasks)
     }
 
     private func openEditor(_ mode: EditorMode) {

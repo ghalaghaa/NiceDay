@@ -23,9 +23,9 @@ struct PopCard<Content: View>: View {
         }
         .padding(.horizontal, 14)
         .frame(width: width)
-        .background(Color.white)
+        .background(Theme.bg)
         .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-        .shadow(color: .black.opacity(0.14), radius: 8, x: 0, y: 2)
+        .shadow(color: Theme.shadow.opacity(0.14), radius: 8, x: 0, y: 2)
     }
 }
 
@@ -74,10 +74,10 @@ struct StepsCard: View {
                         HStack(spacing: 10) {
                             Image(systemName: step.isDone ? "checkmark.circle" : "circle")
                                 .font(.system(size: 15, weight: .light))
-                                .foregroundStyle(.black.opacity(0.7))
+                                .foregroundStyle(Theme.ink.opacity(0.7))
                             Text(step.title)
                                 .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(.black.opacity(0.85))
+                                .foregroundStyle(Theme.ink.opacity(0.85))
                                 .lineLimit(1)
                             Spacer(minLength: 0)
                         }

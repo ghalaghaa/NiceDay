@@ -26,8 +26,8 @@ struct BottomSheet<Content: View>: View {
         .frame(maxHeight: height)
         .background(
             UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: .black.opacity(0.06), radius: 12, y: -2)
+                .fill(Theme.bg)
+                .shadow(color: Theme.shadow.opacity(0.06), radius: 12, y: -2)
                 .ignoresSafeArea(edges: .bottom)
         )
         .padding(.top, 60)

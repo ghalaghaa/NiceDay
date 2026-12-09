@@ -5,6 +5,7 @@ struct RootView: View {
     @AppStorage(L10n.languageKey) private var language = ""
     @AppStorage(L10n.nameKey) private var name = ""
     @State private var loading = true
+    @AppStorage(Appearance.key) private var appearance = Appearance.system.rawValue
 
     var body: some View {
         ZStack {
@@ -24,7 +25,8 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
-        .background(Color.white.ignoresSafeArea())
+        .background(Theme.bg.ignoresSafeArea())
+        .preferredColorScheme((Appearance(rawValue: appearance) ?? .system).scheme)
     }
 }
 
@@ -60,7 +62,7 @@ struct CalendarLoader: View {
             .opacity(appeared ? 1 : 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.white)
+        .background(Theme.bg)
         .environment(\.layoutDirection, .leftToRight)
         .task {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { appeared = true }
@@ -115,14 +117,14 @@ struct CalendarLoader: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity)
-            .background(Color.white)
+            .background(Theme.bg)
             .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18, style: .continuous))
         }
         .frame(width: width)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color.white)
-                .shadow(color: .black.opacity(0.10), radius: 14, x: 0, y: 6)
+                .fill(Theme.bg)
+                .shadow(color: Theme.shadow.opacity(0.10), radius: 14, x: 0, y: 6)
         )
     }
 
@@ -159,7 +161,7 @@ struct OnboardingView: View {
         }
         .padding(.horizontal, 26)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.white)
+        .background(Theme.bg)
         .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
     }
 
@@ -192,7 +194,7 @@ struct OnboardingView: View {
         } label: {
             Text(title)
                 .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(.black.opacity(0.85))
+                .foregroundStyle(Theme.ink.opacity(0.85))
                 .frame(maxWidth: .infinity)
                 .frame(height: 58)
                 .background(Theme.card)
@@ -209,7 +211,7 @@ struct OnboardingView: View {
             } label: {
                 Image(systemName: "chevron.backward")
                     .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(.black.opacity(0.6))
+                    .foregroundStyle(Theme.ink.opacity(0.6))
                     .frame(width: 34, height: 34, alignment: .leading)
                     .contentShape(Rectangle())
             }
@@ -241,7 +243,7 @@ struct OnboardingView: View {
                 Button(action: finish) {
                     Text(arabic ? "متابعة" : "Continue")
                         .font(.system(size: 19))
-                        .foregroundStyle(.black.opacity(0.85))
+                        .foregroundStyle(Theme.ink.opacity(0.85))
                         .frame(width: 229, height: 45)
                         .background(Theme.beige)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

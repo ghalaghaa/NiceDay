@@ -20,14 +20,14 @@ struct TaskRow: View {
             if complete {
                 Text(tr("well Done!"))
                     .font(.system(size: 15, weight: .black))
-                    .foregroundStyle(.black.opacity(0.85))
+                    .foregroundStyle(Theme.ink.opacity(0.85))
                     .frame(maxWidth: .infinity)
                     .transition(.opacity)
             }
 
             HStack(spacing: 0) {
                 ZStack {
-                    Circle().fill(complete ? Color.white.opacity(0.35) : task.flag.soft)
+                    Circle().fill(complete ? Theme.bg.opacity(0.35) : task.flag.soft)
                     Image(systemName: task.flag.icon)
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(task.flag.iconColor)
@@ -40,12 +40,12 @@ struct TaskRow: View {
                         HStack(spacing: 5) {
                             Text(task.title)
                                 .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(.black.opacity(0.85))
+                                .foregroundStyle(Theme.ink.opacity(0.85))
                                 .lineLimit(1)
                             if task.repeatRule != .none {
                                 Image(systemName: "arrow.triangle.2.circlepath")
                                     .font(.system(size: 10, weight: .semibold))
-                                    .foregroundStyle(.black.opacity(0.45))
+                                    .foregroundStyle(Theme.ink.opacity(0.45))
                             }
                             if task.isFavorite {
                                 Image(systemName: "star.fill")
@@ -57,10 +57,19 @@ struct TaskRow: View {
                             Text(TaskEditorSheet.dateText(task.date))
                                 .font(.system(size: 11))
                                 .foregroundStyle(Theme.subtle)
-                        } else if let from = task.movedFrom {
-                            Text(tr("Moved from") + " " + TaskEditorSheet.dateText(from))
-                                .font(.system(size: 11))
-                                .foregroundStyle(Color(hex: 0xC27C1E))
+                        } else if task.hasTime || task.movedFrom != nil {
+                            HStack(spacing: 6) {
+                                if let time = task.timeText {
+                                    Text(time)
+                                        .foregroundStyle(Theme.subtle)
+                                }
+                                if let from = task.movedFrom {
+                                    Text(tr("Moved from") + " " + TaskEditorSheet.dateText(from))
+                                        .foregroundStyle(Color(hex: 0xC27C1E))
+                                }
+                            }
+                            .font(.system(size: 11))
+                            .lineLimit(1)
                         }
                     }
                     .transition(.opacity)
@@ -75,7 +84,7 @@ struct TaskRow: View {
                 Button(action: onEdit) {
                     Image(systemName: "pencil")
                         .font(.system(size: 16, weight: .regular))
-                        .foregroundStyle(.black.opacity(0.6))
+                        .foregroundStyle(Theme.ink.opacity(0.6))
                         .frame(width: 36, height: 36)
                         .contentShape(Rectangle())
                 }
@@ -106,10 +115,10 @@ struct CountdownBadge: View {
                     Text(text)
                         .font(.system(size: 11, weight: .semibold).monospacedDigit())
                 }
-                .foregroundStyle(.black.opacity(0.6))
+                .foregroundStyle(Theme.ink.opacity(0.6))
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(Capsule().fill(Color.white.opacity(0.75)))
+                .background(Capsule().fill(Theme.bg.opacity(0.75)))
             }
         }
     }

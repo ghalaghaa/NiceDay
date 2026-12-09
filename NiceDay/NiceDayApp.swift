@@ -20,11 +20,23 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 struct NiceDayApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
+    /// Saved on the phone; also synced through iCloud once the app has the iCloud
+    /// capability (CloudKit), which needs the Apple Developer account.
+    private let container: ModelContainer = {
+        let config = ModelConfiguration(groupContainer: .none, cloudKitDatabase: .automatic)
+        do {
+            return try ModelContainer(for: TaskItem.self, TaskStep.self, configurations: config)
+        } catch {
+            // Never lose the app over sync: fall back to a local-only store.
+            let local = ModelConfiguration(groupContainer: .none, cloudKitDatabase: .none)
+            return try! ModelContainer(for: TaskItem.self, TaskStep.self, configurations: local)
+        }
+    }()
+
     var body: some Scene {
         WindowGroup {
             RootView()
-                .preferredColorScheme(.light)
         }
-        .modelContainer(for: [TaskItem.self, TaskStep.self])
+        .modelContainer(container)
     }
 }

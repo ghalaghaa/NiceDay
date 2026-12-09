@@ -18,7 +18,7 @@ struct WeekStrip: View {
                 VStack(spacing: 7) {
                     Text(tr(labels[index]))
                         .font(.system(size: 8, weight: .semibold))
-                        .foregroundStyle(.black.opacity(0.75))
+                        .foregroundStyle(Theme.ink.opacity(0.75))
                     DayPill(
                         number: cal.component(.day, from: day),
                         isSelected: cal.isDate(day, inSameDayAs: selectedDate),
@@ -78,7 +78,7 @@ private struct DayPill: View {
                 }
                 Text("\(number)")
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.black.opacity(0.8))
+                    .foregroundStyle(Theme.ink.opacity(0.8))
             }
             .frame(height: 42)
         }

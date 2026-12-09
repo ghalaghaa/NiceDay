@@ -27,6 +27,9 @@ struct TaskEditorSheet: View {
     @State private var reminderOn: Bool
     @State private var reminderTime: Date
     @State private var repeatRule: RepeatRule
+    @State private var hasTime: Bool
+    @State private var startTime: Date
+    @State private var duration: Int
     @State private var showFlags = false
     @State private var showDatePicker = false
     @FocusState private var focused: Bool
@@ -51,6 +54,9 @@ struct TaskEditorSheet: View {
             _reminderOn = State(initialValue: false)
             _reminderTime = State(initialValue: Self.defaultReminderTime())
             _repeatRule = State(initialValue: .none)
+            _hasTime = State(initialValue: false)
+            _startTime = State(initialValue: Self.defaultReminderTime())
+            _duration = State(initialValue: 30)
         case .edit(let task):
             _title = State(initialValue: task.title)
             _flag = State(initialValue: task.flag)
@@ -62,6 +68,11 @@ struct TaskEditorSheet: View {
             _reminderOn = State(initialValue: task.reminderAt != nil)
             _reminderTime = State(initialValue: task.reminderAt ?? Self.defaultReminderTime())
             _repeatRule = State(initialValue: task.repeatRule)
+            _hasTime = State(initialValue: task.hasTime)
+            _startTime = State(initialValue: task.hasTime
+                ? Calendar.app.date(byAdding: .minute, value: task.startMinutes, to: Calendar.app.startOfDay(for: .now))!
+                : Self.defaultReminderTime())
+            _duration = State(initialValue: task.durationMinutes)
         }
     }
 
@@ -99,7 +110,7 @@ struct TaskEditorSheet: View {
                     } label: {
                         Image(systemName: isFavorite ? "star.fill" : "star")
                             .font(.system(size: 20))
-                            .foregroundStyle(isFavorite ? Theme.star : .black.opacity(0.45))
+                            .foregroundStyle(isFavorite ? Theme.star : Theme.ink.opacity(0.45))
                             .frame(width: 34, height: 34)
                             .contentShape(Rectangle())
                     }
@@ -122,7 +133,7 @@ struct TaskEditorSheet: View {
                     } label: {
                         Image(systemName: "plus.circle")
                             .font(.system(size: 20, weight: .light))
-                            .foregroundStyle(.black.opacity(0.6))
+                            .foregroundStyle(Theme.ink.opacity(0.6))
                     }
                     .buttonStyle(.plain)
                 }
@@ -134,7 +145,7 @@ struct TaskEditorSheet: View {
                             Button { step.isDone.toggle() } label: {
                                 Image(systemName: step.isDone ? "checkmark.circle" : "circle")
                                     .font(.system(size: 22, weight: .light))
-                                    .foregroundStyle(.black.opacity(0.6))
+                                    .foregroundStyle(Theme.ink.opacity(0.6))
                             }
                             .padding(.leading, 4)
                             .buttonStyle(.plain)
@@ -159,11 +170,11 @@ struct TaskEditorSheet: View {
                     HStack {
                         Text(Self.dateText(date))
                             .font(.system(size: 14))
-                            .foregroundStyle(.black.opacity(0.85))
+                            .foregroundStyle(Theme.ink.opacity(0.85))
                         Spacer()
                         Image(systemName: "calendar")
                             .font(.system(size: 19, weight: .light))
-                            .foregroundStyle(.black.opacity(0.55))
+                            .foregroundStyle(Theme.ink.opacity(0.55))
                     }
                     .padding(.horizontal, 12)
                     .frame(height: 42)
@@ -172,6 +183,9 @@ struct TaskEditorSheet: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 12)
+
+                timeSection
+                    .padding(.top, 28)
 
                 repeatSection
                     .padding(.top, 28)
@@ -184,7 +198,7 @@ struct TaskEditorSheet: View {
                     Button(action: save) {
                         Text(tr("Done"))
                             .font(.system(size: 19))
-                            .foregroundStyle(.black.opacity(0.85))
+                            .foregroundStyle(Theme.ink.opacity(0.85))
                             .frame(width: 229, height: 45)
                             .background(Theme.beige)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -200,7 +214,7 @@ struct TaskEditorSheet: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .background(Color.white)
+        .background(Theme.bg)
         .sheet(isPresented: $showDatePicker) {
             CalendarSheet(date: $date)
         }
@@ -244,6 +258,66 @@ struct TaskEditorSheet: View {
         }
     }
 
+    private static let durations = [15, 30, 45, 60, 90, 120, 180, 240]
+
+    static func durationText(_ m: Int) -> String {
+        let h = m / 60, r = m % 60
+        if L10n.isArabic {
+            if h == 0 { return "\(r) دقيقة" }
+            return r == 0 ? (h == 1 ? "ساعة" : h == 2 ? "ساعتين" : "\(h) ساعات") : "\(h):\(String(format: "%02d", r)) ساعة"
+        }
+        if h == 0 { return "\(r) min" }
+        return r == 0 ? "\(h) hr" : "\(h).\(r * 10 / 60) hr"
+    }
+
+    private var timeSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(tr("Time"))
+                    .font(.system(size: 15, weight: .medium))
+                Spacer()
+                Toggle("", isOn: $hasTime.animation(.snappy))
+                    .labelsHidden()
+                    .tint(Theme.brown)
+            }
+            if hasTime {
+                HStack(spacing: 8) {
+                    Image(systemName: "clock")
+                        .font(.system(size: 16, weight: .light))
+                        .foregroundStyle(Theme.ink.opacity(0.55))
+                    DatePicker("", selection: $startTime, displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                        .tint(Theme.brown)
+                    Spacer()
+                    Menu {
+                        Picker("", selection: $duration) {
+                            ForEach(Self.durations, id: \.self) { m in
+                                Text(Self.durationText(m)).tag(m)
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "hourglass")
+                                .font(.system(size: 12))
+                            Text(Self.durationText(duration))
+                                .font(.system(size: 13))
+                        }
+                        .foregroundStyle(Theme.ink.opacity(0.8))
+                        .padding(.horizontal, 10)
+                        .frame(height: 32)
+                        .background(Capsule().fill(Theme.bg))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 46)
+                .background(Theme.field)
+                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+    }
+
     private var repeatSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(tr("Repeat"))
@@ -258,14 +332,14 @@ struct TaskEditorSheet: View {
                 HStack {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: 15, weight: .light))
-                        .foregroundStyle(.black.opacity(0.55))
+                        .foregroundStyle(Theme.ink.opacity(0.55))
                     Text(repeatRule.title)
                         .font(.system(size: 14))
-                        .foregroundStyle(.black.opacity(0.85))
+                        .foregroundStyle(Theme.ink.opacity(0.85))
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 12))
-                        .foregroundStyle(.black.opacity(0.45))
+                        .foregroundStyle(Theme.ink.opacity(0.45))
                 }
                 .padding(.horizontal, 12)
                 .frame(height: 42)
@@ -290,7 +364,7 @@ struct TaskEditorSheet: View {
                 HStack(spacing: 8) {
                     Image(systemName: "bell")
                         .font(.system(size: 16, weight: .light))
-                        .foregroundStyle(.black.opacity(0.55))
+                        .foregroundStyle(Theme.ink.opacity(0.55))
                     TimelineView(.periodic(from: .now, by: 1)) { ctx in
                         Text(Reminders.countdownText(to: reminderDate, from: ctx.date).map { L10n.isArabic ? "بعد \($0)" : "in \($0)" } ?? tr("Time has passed"))
                             .font(.system(size: 13).monospacedDigit())
@@ -357,6 +431,13 @@ struct TaskEditorSheet: View {
         }
         task.isFavorite = isFavorite
         task.reminderAt = reminderOn ? reminderDate : nil
+        if hasTime {
+            let hm = Calendar.app.dateComponents([.hour, .minute], from: startTime)
+            task.startMinutes = (hm.hour ?? 0) * 60 + (hm.minute ?? 0)
+            task.durationMinutes = duration
+        } else {
+            task.startMinutes = -1
+        }
         try? context.save()
         Reminders.schedule(for: task)
         // Repeating: later days follow this task's latest details.

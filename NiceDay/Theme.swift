@@ -1,25 +1,40 @@
 import SwiftUI
 
-extension Color {
-    init(hex: UInt32, opacity: Double = 1) {
-        self.init(.sRGB,
-                  red: Double((hex >> 16) & 0xFF) / 255,
-                  green: Double((hex >> 8) & 0xFF) / 255,
-                  blue: Double(hex & 0xFF) / 255,
-                  opacity: opacity)
-    }
-}
+
 
 enum Theme {
-    static let card = Color(hex: 0xF5F5F5)
-    static let field = Color(hex: 0xF4F4F4)
-    static let beige = Color(hex: 0xE4DCCD)
-    static let brown = Color(hex: 0x8B7355)
-    static let subtle = Color(hex: 0x9A9A9A)
-    static let closeBg = Color(hex: 0xEDEDEE)
+    static let bg = Color.adaptive(0xFFFFFF, 0x000000)
+    static let ink = Color.adaptive(0x000000, 0xFFFFFF)
+    static let shadow = Color.adaptive(0x000000, 0x000000)
+    static let card = Color.adaptive(0xF5F5F5, 0x1C1C1E)
+    static let field = Color.adaptive(0xF4F4F4, 0x1F1F22)
+    static let beige = Color.adaptive(0xE4DCCD, 0x4A4237)
+    static let brown = Color.adaptive(0x8B7355, 0xB0936E)
+    static let subtle = Color.adaptive(0x9A9A9A, 0x8E8E93)
+    static let closeBg = Color.adaptive(0xEDEDEE, 0x2C2C2E)
     static let editGray = Color(hex: 0x9E9E9E)
     static let deleteRed = Color(hex: 0xE5484D)
     static let star = Color(hex: 0xF5B400)
+}
+
+enum Appearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    static let key = "appearance"
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .system: tr("Automatic")
+        case .light: tr("Light")
+        case .dark: tr("Dark")
+        }
+    }
+    var scheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
 }
 
 struct CloseButton: View {
@@ -78,7 +93,7 @@ struct SmartTextField: View {
 struct Grabber: View {
     var body: some View {
         Capsule()
-            .fill(Color.gray.opacity(0.35))
+            .fill(Color.gray.opacity(0.45))
             .frame(width: 24, height: 3)
             .frame(maxWidth: .infinity)
     }

@@ -83,6 +83,8 @@ enum Planner {
         let t = TaskItem(title: template.title, flag: template.flag, date: day)
         t.isFavorite = template.isFavorite
         t.repeatRaw = template.repeatRaw
+        t.startMinutes = template.startMinutes
+        t.durationMinutes = template.durationMinutes
         t.seriesID = template.seriesID
         context.insert(t)
         for s in template.orderedSteps {
