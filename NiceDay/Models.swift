@@ -6,7 +6,9 @@ enum Flag: String, CaseIterable, Codable, Identifiable {
 
     var id: String { rawValue }
 
-    var title: String {
+    var title: String { tr(englishTitle) }
+
+    private var englishTitle: String {
         switch self {
         case .home: "Home"
         case .work: "Work"

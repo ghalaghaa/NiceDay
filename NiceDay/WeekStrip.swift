@@ -16,7 +16,7 @@ struct WeekStrip: View {
         HStack(spacing: 11) {
             ForEach(Array(days.enumerated()), id: \.element) { index, day in
                 VStack(spacing: 7) {
-                    Text(labels[index])
+                    Text(tr(labels[index]))
                         .font(.system(size: 8, weight: .semibold))
                         .foregroundStyle(.black.opacity(0.75))
                     DayPill(

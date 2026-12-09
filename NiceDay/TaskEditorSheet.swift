@@ -88,7 +88,7 @@ struct TaskEditorSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(isEdit ? "Edit" : "Add")
+                    Text(tr(isEdit ? "Edit" : "Add"))
                         .font(.system(size: 17, weight: .semibold))
                     Spacer()
                     Button {
@@ -111,7 +111,7 @@ struct TaskEditorSheet: View {
                     .zIndex(1)
 
                 HStack {
-                    Text("Steps")
+                    Text(tr("Steps"))
                         .font(.system(size: 15, weight: .medium))
                     Spacer()
                     Button {
@@ -148,7 +148,7 @@ struct TaskEditorSheet: View {
                 }
                 .padding(.top, 10)
 
-                Text("Date")
+                Text(tr("Date"))
                     .font(.system(size: 15, weight: .medium))
                     .padding(.top, 48)
 
@@ -176,7 +176,7 @@ struct TaskEditorSheet: View {
                 HStack {
                     Spacer()
                     Button(action: save) {
-                        Text("Done")
+                        Text(tr("Done"))
                             .font(.system(size: 19))
                             .foregroundStyle(.black.opacity(0.85))
                             .frame(width: 229, height: 45)
@@ -202,7 +202,7 @@ struct TaskEditorSheet: View {
 
     private var nameField: some View {
         HStack {
-            SmartTextField("Task name", text: $title)
+            SmartTextField(tr("Task name"), text: $title)
                 .font(.system(size: 14))
                 .focused($focused)
             Button {
@@ -241,7 +241,7 @@ struct TaskEditorSheet: View {
     private var reminderSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Reminder")
+                Text(tr("Reminder"))
                     .font(.system(size: 15, weight: .medium))
                 Spacer()
                 Toggle("", isOn: $reminderOn.animation(.snappy))
@@ -254,7 +254,7 @@ struct TaskEditorSheet: View {
                         .font(.system(size: 16, weight: .light))
                         .foregroundStyle(.black.opacity(0.55))
                     TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                        Text(Reminders.countdownText(to: reminderDate, from: ctx.date).map { "in \($0)" } ?? "Time has passed")
+                        Text(Reminders.countdownText(to: reminderDate, from: ctx.date).map { L10n.isArabic ? "بعد \($0)" : "in \($0)" } ?? tr("Time has passed"))
                             .font(.system(size: 13).monospacedDigit())
                             .foregroundStyle(Theme.subtle)
                     }
@@ -278,8 +278,8 @@ struct TaskEditorSheet: View {
 
     static func dateText(_ date: Date) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM, yyyy"
+        f.locale = L10n.dateLocale
+        f.dateFormat = L10n.isArabic ? "d MMMM yyyy" : "d MMM, yyyy"
         return f.string(from: date).lowercased()
     }
 

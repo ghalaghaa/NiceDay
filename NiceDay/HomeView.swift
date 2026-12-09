@@ -18,6 +18,7 @@ struct HomeView: View {
     @State private var openSwipeID: UUID?
     @State private var stepsTaskID: UUID?
     @State private var showFavorites = false
+    @AppStorage(L10n.nameKey) private var userName = ""
 
     private var dayTasks: [TaskItem] {
         allTasks.filter { Calendar.app.isDate($0.date, inSameDayAs: selectedDate) }
@@ -33,8 +34,10 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text("Have a nice day!")
+                    Text(Greeting.text(name: userName))
                         .font(.system(size: 22, weight: .medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     Spacer()
                     Button {
                         closePopups()
@@ -51,7 +54,7 @@ struct HomeView: View {
                 .padding(.top, 22)
 
                 HStack {
-                    Text("Week Days")
+                    Text(tr("Week Days"))
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.subtle)
                     Spacer()
@@ -67,7 +70,7 @@ struct HomeView: View {
                 WeekStrip(selectedDate: $selectedDate, tasks: allTasks)
                     .padding(.top, 6)
 
-                Text(showFavorites ? "Favorites" : "Today Task")
+                Text(tr(showFavorites ? "Favorites" : "Today Task"))
                     .font(.system(size: 20, weight: .medium))
                     .padding(.top, 56)
 
@@ -104,7 +107,7 @@ struct HomeView: View {
                 .animation(.snappy, value: listedTasks.map(\.id))
 
                 if listedTasks.isEmpty {
-                    Text(showFavorites ? "No favorites yet — tap ☆ on a task" : "No tasks for this day")
+                    Text(tr(showFavorites ? "No favorites yet — tap ☆ on a task" : "No tasks for this day"))
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.subtle)
                         .frame(maxWidth: .infinity)
@@ -128,11 +131,13 @@ struct HomeView: View {
                         StepsCard(task: task) {
                             withAnimation(.snappy(duration: 0.25)) { stepsTaskID = nil }
                         }
-                        .offset(x: rect.maxX - 146, y: rect.minY + 25)
+                        .environment(\.layoutDirection, L10n.isArabic ? .rightToLeft : .leftToRight)
+                        .offset(x: L10n.isArabic ? rect.minX - 4 : rect.maxX - 146, y: rect.minY + 25)
                         .transition(.scale(scale: 0.9, anchor: .top).combined(with: .opacity))
                     }
                 }
             }
+            .environment(\.layoutDirection, .leftToRight)
         }
         .overlay {
             if editor != nil {

@@ -22,7 +22,7 @@ struct NiceDayApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            RootView()
                 .preferredColorScheme(.light)
         }
         .modelContainer(for: [TaskItem.self, TaskStep.self])

@@ -18,7 +18,7 @@ struct TaskRow: View {
             }
 
             if complete {
-                Text("well Done!")
+                Text(tr("well Done!"))
                     .font(.system(size: 15, weight: .black))
                     .foregroundStyle(.black.opacity(0.85))
                     .frame(maxWidth: .infinity)
@@ -106,24 +106,29 @@ struct CountdownBadge: View {
     }
 }
 
-/// Row that reveals Delete when swiped left.
+/// Row that reveals Delete when swiped toward the start (left in English, right in Arabic).
 struct SwipeRow<Content: View>: View {
     let id: UUID
     @Binding var openID: UUID?
     let onDelete: () -> Void
     @ViewBuilder let content: Content
 
+    @Environment(\.layoutDirection) private var direction
     @State private var drag: CGFloat = 0
     private let actionsWidth: CGFloat = 60
     private var isOpen: Bool { openID == id }
+    /// +1 in English, -1 in Arabic: converts screen x to "toward-the-end" x.
+    private var sign: CGFloat { direction == .rightToLeft ? -1 : 1 }
 
+    /// Offset in reading direction: 0 closed, negative when open.
     private var offset: CGFloat {
         let base = isOpen ? -actionsWidth : 0
         return min(0, max(-actionsWidth - 30, base + drag))
     }
 
     var body: some View {
-        ZStack(alignment: .trailing) {
+        // Laid out left-to-right so offsets are plain screen points.
+        ZStack(alignment: direction == .rightToLeft ? .leading : .trailing) {
             Button {
                 openID = nil
                 onDelete()
@@ -133,8 +138,15 @@ struct SwipeRow<Content: View>: View {
                     .foregroundStyle(.white)
                     .frame(width: actionsWidth, height: 62)
                     .background(
-                        UnevenRoundedRectangle(bottomTrailingRadius: 14, topTrailingRadius: 14, style: .continuous)
-                            .fill(Theme.deleteRed)
+                        Group {
+                            if direction == .rightToLeft {
+                                UnevenRoundedRectangle(topLeadingRadius: 14, bottomLeadingRadius: 14, style: .continuous)
+                                    .fill(Theme.deleteRed)
+                            } else {
+                                UnevenRoundedRectangle(bottomTrailingRadius: 14, topTrailingRadius: 14, style: .continuous)
+                                    .fill(Theme.deleteRed)
+                            }
+                        }
                     )
             }
             .buttonStyle(.plain)
@@ -142,18 +154,22 @@ struct SwipeRow<Content: View>: View {
             .allowsHitTesting(isOpen)
 
             content
-                .offset(x: offset)
+                .environment(\.layoutDirection, direction)
+                .offset(x: offset * sign)
         }
+        .environment(\.layoutDirection, .leftToRight)
         .simultaneousGesture(
-            DragGesture(minimumDistance: 18)
+            DragGesture(minimumDistance: 18, coordinateSpace: .global)
                 .onChanged { value in
                     guard abs(value.translation.width) > abs(value.translation.height) else { return }
                     if openID != id && openID != nil { withAnimation(.snappy) { openID = nil } }
-                    drag = value.translation.width
+                    drag = value.translation.width * sign
                 }
                 .onEnded { value in
-                    let moved = min(value.translation.width, value.predictedEndTranslation.width)
-                    let final = (isOpen ? -actionsWidth : 0) + (isOpen ? value.translation.width : moved)
+                    let t = value.translation.width * sign
+                    let predicted = value.predictedEndTranslation.width * sign
+                    let moved = min(t, predicted)
+                    let final = (isOpen ? -actionsWidth : 0) + (isOpen ? t : moved)
                     withAnimation(.snappy) {
                         openID = final < -actionsWidth / 2 ? id : (isOpen ? nil : openID)
                         drag = 0

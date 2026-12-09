@@ -34,7 +34,7 @@ struct FlagCard: View {
     let onClose: () -> Void
 
     var body: some View {
-        PopCard(title: "Flag:", onClose: onClose) {
+        PopCard(title: tr("Flag:"), onClose: onClose) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Flag.allCases) { flag in
                     Button { onSelect(flag) } label: {
@@ -65,7 +65,7 @@ struct StepsCard: View {
     let onClose: () -> Void
 
     var body: some View {
-        PopCard(title: "Steps:", onClose: onClose) {
+        PopCard(title: tr("Steps:"), onClose: onClose) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(task.orderedSteps) { step in
                     Button {

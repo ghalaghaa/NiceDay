@@ -62,9 +62,15 @@ struct SmartTextField: View {
         self._text = text
     }
 
+    /// Arabic text sits on the right, English on the left, whatever the app language.
+    private var alignment: TextAlignment {
+        let wantsRight = text.isEmpty ? L10n.isArabic : text.isRTL
+        return wantsRight == L10n.isArabic ? .leading : .trailing
+    }
+
     var body: some View {
         TextField(placeholder, text: $text)
-            .multilineTextAlignment(text.isRTL ? .trailing : .leading)
+            .multilineTextAlignment(alignment)
             .autocorrectionDisabled(false)
     }
 }

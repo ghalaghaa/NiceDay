@@ -20,7 +20,7 @@ enum Reminders {
 
         let content = UNMutableNotificationContent()
         content.title = task.title
-        content.body = "Time for your task ⏰"
+        content.body = tr("Time for your task ⏰")
         content.sound = .default
 
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
@@ -38,8 +38,9 @@ enum Reminders {
         let left = Int(target.timeIntervalSince(now))
         guard left > 0 else { return nil }
         let d = left / 86_400, h = (left % 86_400) / 3_600, m = (left % 3_600) / 60, s = left % 60
-        if d > 0 { return "\(d)d \(h)h" }
-        if h > 0 { return "\(h)h \(m)m" }
+        let (dU, hU, mU) = L10n.isArabic ? ("ي", "س", "د") : ("d", "h", "m")
+        if d > 0 { return "\(d)\(dU) \(h)\(hU)" }
+        if h > 0 { return "\(h)\(hU) \(m)\(mU)" }
         return String(format: "%02d:%02d", m, s)
     }
 }
